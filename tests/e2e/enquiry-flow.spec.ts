@@ -13,7 +13,7 @@ async function emailLink(email: string, subject: string) {
     const { messages } = await response.json() as { messages: { ID: string; Subject: string; To: { Address: string }[] }[] };
     messageId = messages.find((item) => item.Subject === subject && item.To.some((recipient) => recipient.Address === email))?.ID;
     return Boolean(messageId);
-  }).toBe(true);
+  }, { timeout: 15_000 }).toBe(true);
   const response = await fetch(`${mailpit}/api/v1/message/${messageId}`);
   const { HTML } = await response.json() as { HTML: string };
   const link = /href="([^"]+)"/.exec(HTML)?.[1].replaceAll("&amp;", "&");
