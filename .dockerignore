@@ -1,0 +1,11 @@
+.git
+.github
+.next
+node_modules
+.env*
+coverage
+test-results
+playwright-report
+*.tsbuildinfo
+supabase/.branches
+supabase/.temp

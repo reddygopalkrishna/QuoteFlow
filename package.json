@@ -1,22 +1,23 @@
 {
   "name": "quoteflow",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit",
+    "start": "node scripts/start-built.mjs",
+    "test:e2e": "playwright test",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "db:start": "pnpm --silent dlx supabase@3.6.0 start -x studio,edge-runtime,imgproxy,logflare,vector,realtime,storage-api,supavisor,postgres-meta",
+    "db:env": "node scripts/local-env.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.7.0",
-    "@supabase/supabase-js": "^2.57.0",
-    "next": "^15.5.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "^15.5.29",
+    "react": "19",
+    "react-dom": "19",
     "zod": "^4.1.0"
   },
   "devDependencies": {
@@ -26,5 +27,9 @@
     "@types/react-dom": "^19.1.0",
     "typescript": "^5.9.0",
     "vitest": "^5.0.5"
+  },
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22"
   }
 }

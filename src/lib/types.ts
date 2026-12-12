@@ -8,34 +8,38 @@ export type Product = {
   stock: number;
 };
 
-export type ExtractedLine = {
+export type QuoteLine = {
+  id: string;
   mention: string;
-  quantity: number;
-  unit: string | null;
+  productId: string | null;
+  quantity: number | null;
+  state: "matched" | "ambiguous" | "unknown" | "insufficient_stock";
 };
 
-export type QuoteLine = {
-  mention: string;
+export type PricedLine = {
+  position: number;
+  sku: string | null;
+  name: string;
   quantity: number;
   unit: string;
-  product: Product | null;
-  lineTotal: number | null;
-  status: "matched" | "ambiguous" | "unknown" | "insufficient_stock";
-  candidates?: Product[];
+  price: number;
+  amount: number;
 };
 
 export type Enquiry = {
   id: string;
-  recordId?: string;
   retailer: string;
   message: string;
   language: string;
-  status: "New" | "Needs review" | "Quote ready" | "Approved" | "Follow-up due";
-  time: string;
-  total?: number;
-  lines?: QuoteLine[];
-  reply?: string;
-  activities?: string[];
-  followUpDueAt?: string;
-  followUpDone?: boolean;
+  revision: number;
+  status: "needs_review" | "quote_ready" | "approved";
+  subtotal: number;
+  currency: string;
+  createdAt: string;
+  approvedAt: string | null;
+  sharedAt: string | null;
+  lines: QuoteLine[];
+  pricedLines: PricedLine[];
+  activities: { id: string; label: string; at: string }[];
+  followUp: { dueAt: string; status: string } | null;
 };

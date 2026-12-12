@@ -1,44 +1,66 @@
 # QuoteFlow
 
-An independent SaaS for B2B distributors. QuoteFlow turns retailer order enquiries into catalogue-checked quote drafts and follow-up tasks. It supports a local demo mode and a Supabase-backed authenticated workspace. WhatsApp delivery is not connected.
+**A sales desk for B2B distributors.** Capture retailer requests from messages and calls, turn them into catalogue-priced quotes, and keep follow-ups in one place.
+
+[![CI](https://github.com/Reddygopalkrishna/QuoteFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Reddygopalkrishna/QuoteFlow/actions/workflows/ci.yml)
+
+![QuoteFlow workspace with a shared quote and a scheduled follow-up](docs/images/workspace.png)
+
+## How it works
+
+1. **Import your catalogue.** A workspace owner uploads SKUs, aliases, units, prices, and available stock. Upload the same SKU again to refresh its commercial data.
+2. **Capture a retailer enquiry.** Paste the request and keep the original beside the suggested lines. Review quantities and exact SKUs, or enter lines directly. Voice transcription is available when Sarvam is configured.
+3. **Prepare and approve.** QuoteFlow calculates line amounts from the saved catalogue. Approval rechecks price, unit, and aggregate stock. The approved quote keeps its own price snapshot.
+4. **Share.** Copy the quote, print or save it as a PDF, or open it in WhatsApp for the operator to send. Record sharing after it happens.
+5. **Follow up.** A reminder appears in the workspace after recorded sharing. Complete it when the retailer has been contacted.
+
+QuoteFlow is built for distributor sales teams that receive requests in chat or over the phone and maintain SKU, pricing, and stock records elsewhere. The first release uses INR and Asia/Kolkata defaults. Quote amounts are subtotals. Confirm tax, delivery, and availability with the retailer. See the [product research](docs/problem-research.md).
 
 ## Run locally
 
-1. Install Node.js 20 or newer and pnpm.
-2. Run `pnpm install`.
-3. Run `pnpm dev` and open `http://localhost:3000`.
+Use Node.js **24 LTS**, pnpm **12.16.1**, and Docker Desktop or another Docker-compatible runtime.
 
-Run `pnpm test`, `pnpm typecheck`, and `pnpm build` for local validation.
+```sh
+npm install --global pnpm@12.16.1
+pnpm install --frozen-lockfile
+pnpm db:start
+pnpm db:env
+pnpm dev
+```
 
-The demo works without API credentials using seeded electrical-goods catalogue data and a deterministic extraction fallback. Copy `.env.example` to `.env.local` and add your Sarvam key locally as `SARVAM_API_KEY` to enable Sarvam model-assisted extraction and speech transcription. Do not paste private keys into chat or commit `.env.local`.
+Open the [local workspace](http://127.0.0.1:3000) and create an account. The confirmation email appears in the local [Mailpit inbox](http://127.0.0.1:54324). `pnpm db:env` creates `.env.local` from the local Supabase stack. If your checkout already has that file, set the variables using the output of `pnpm --silent dlx supabase@3.6.0 status` or keep your existing hosted settings.
 
-## Supabase workspace setup
+### Catalogue CSV
 
-Create a Supabase project (Mumbai region `ap-south-1` is closest for India). In the project **SQL Editor**, apply the three migrations in order:
+Start from [the CSV template](public/catalogue-template.csv). Use UTF-8 and the same case-sensitive SKU across imports. The columns `sku`, `name`, `price`, and `stock` are required. Use stock as a whole count in the listed unit, price with up to two decimal places, and `|` between aliases. Imports accept up to 5,000 rows and files up to 2 MB.
 
-1. `supabase/migrations/0001_quoteflow.sql` — tables, enums, RLS, membership helper
-2. `supabase/migrations/0002_workspace_onboarding.sql` — workspace creation RPC, tightened owner/operator policies
-3. `supabase/migrations/0003_updated_at_triggers.sql` — auto-update triggers for `updated_at` columns
+```csv
+sku,name,aliases,unit,price,stock
+BLB-9,LED Bulb 9W,led bulb|bulbs,piece,85.50,120
+FAN-12,Ceiling Fan 1200mm,ceiling fan|fans,piece,2400.00,24
+```
 
-Copy the **Project URL** and **publishable/anon key** into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Never put the service-role or secret key in a `NEXT_PUBLIC_` variable or commit `.env.local`.
+## Verify the release
 
-In **Authentication → URL Configuration**, set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect list.
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
-With Supabase configured, QuoteFlow enables email/password sign-up, workspace creation, owner/operator membership, tenant-scoped product/enquiry/quote/follow-up persistence, quote approval records, and catalogue CSV import. RLS policies isolate business data per workspace. Without Supabase env vars the app runs entirely in demo mode using browser localStorage.
+The browser suite uses the production Next.js build and a real local Supabase stack, exercising desktop and mobile sign-up, email confirmation and recovery, catalogue import, quote review, price and stock checks, sharing, follow-up, persistence, and tenant isolation. [Test guide](tests/README.md)
 
-See [docs/supabase-setup.md](docs/supabase-setup.md) for the full walkthrough.
+## Deploy
 
-Set `NEXT_PUBLIC_SITE_URL` to the deployed app origin before using email confirmation outside localhost. WhatsApp remains disconnected; approved quotes are saved internally and no external message is sent.
+Prepare a hosted Supabase project, then deploy this Next.js app to **Vercel** or a Node.js container host. Production authentication needs a sender for customer email confirmation and password recovery. The deployment runbook covers migrations, SMTP, redirect URLs, and smoke tests. [Deployment runbook](docs/supabase-setup.md)
 
-## Product workflow
+| Runtime variable | Value |
+| --- | --- |
+| `QUOTEFLOW_SUPABASE_URL` | HTTPS origin of your Supabase project |
+| `QUOTEFLOW_SUPABASE_KEY` | Project publishable key |
+| `QUOTEFLOW_SITE_URL` | Canonical HTTPS origin for the app |
+| `SARVAM_API_KEY` | Optional server-side key for text extraction and short recordings |
 
-The distributor's owner maintains catalogue, prices, stock, and rules. Sales staff paste or record a retailer request. QuoteFlow identifies requested products, checks deterministic business data, prepares a draft and follow-up, and highlights unresolved facts for human review. No external messages are sent by this prototype.
-
-## Planning
-
-- `PRD.md`: users, workflow, MVP, measures, and constraints.
-- `architecture.md`: application boundaries, agent flow, data model, and integration plan.
-- `DESIGN.md`: Stitch-oriented visual system and screen guidance.
-- `docs/problem-research.md`: problem choice and evidence caveats.
-- `docs/demo-script.md`: repeatable English-presented walkthrough.
-- `docs/implementation-plan.md`: phased build and validation tasks.
+The app uses the signed-in user's permissions. Database policies isolate businesses. Quote transitions, price snapshots, and audit records commit together. With Sarvam configured, enquiry text and audio are processed by Sarvam. Text entry and manual line review work without a provider key. [Architecture](architecture.md)

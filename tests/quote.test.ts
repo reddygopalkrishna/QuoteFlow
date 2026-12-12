@@ -1,47 +1,52 @@
-import { describe, expect, it } from "vitest";
-import { demoProducts, findProductCandidates } from "@/lib/catalogue";
-import { buildQuote } from "@/lib/agent/run";
+import { describe, expect, it, vi } from "vitest";
+import { extractText, matchSuggestions, suggestLines } from "@/lib/agent/run";
 import { parseCatalogueCsv } from "@/lib/catalogue/csv";
+import type { Product } from "@/lib/types";
 
-describe("catalogue matching", () => {
-  it("prioritizes an exact alias over similar catalogue terms", () => {
-    expect(findProductCandidates("LED bulbs")[0].sku).toBe("LGT-009");
+const bulb: Product = { id: "bulb", sku: "LGT-009", name: "LED Bulb 9W", aliases: ["bulbs", "बल्ब"], unit: "piece", price: 85.5, stock: 120 };
+const fan: Product = { id: "fan", sku: "FAN-12", name: "Ceiling Fan", aliases: ["fans"], unit: "piece", price: 2500, stock: 4 };
+
+describe("line suggestions", () => {
+  it("keeps unknown requests visible and never matches a different voltage", () => {
+    const matches = matchSuggestions(extractText("Need 12 bulbs and 4 fans, 2 LED bulb 12W"), [bulb, fan]);
+    expect(matches.map((line) => [line.product_id, line.quantity])).toEqual([["bulb", 12], ["fan", 4], [null, 2]]);
   });
 
-  it("does not invent a match for an unknown product", () => {
-    const quote = buildQuote({ items: [{ mention: "industrial inverter", quantity: 2, unit: null }], delivery_request: null, language: "English", uncertainties: [] });
-    expect(quote.blocked).toBe(true);
-    expect(quote.lines[0].status).toBe("unknown");
-    expect(quote.total).toBe(0);
+  it("keeps ambiguous variants and incompatible pack units unresolved", () => {
+    const largerBulb = { ...bulb, id: "bulb-12", sku: "LGT-012", name: "LED Bulb 12W" };
+    const matches = matchSuggestions(extractText("12 bulbs, 3 boxes of LGT-009, 2 pcs LGT-012"), [bulb, largerBulb]);
+    expect(matches.map((line) => line.product_id)).toEqual([null, null, "bulb-12"]);
+    expect(matches[1].mention).toContain("boxes");
   });
 
-  it("calculates totals from saved price and stock", () => {
-    const quote = buildQuote({ items: [{ mention: "LED bulbs", quantity: 12, unit: null }, { mention: "ceiling fans", quantity: 4, unit: null }], delivery_request: null, language: "English", uncertainties: [] });
-    expect(quote.blocked).toBe(false);
-    expect(quote.total).toBe(12420);
-    expect(quote.lines.map((line) => line.status)).toEqual(["matched", "matched"]);
+  it("preserves Indic text normalization and unspecified quantities", () => {
+    const output = matchSuggestions({ items: [{ mention: "बल्ब", unit: null, quantity: null }] }, [bulb]);
+    expect(output).toEqual([{ mention: "बल्ब", product_id: "bulb", quantity: null }]);
   });
 
-  it("blocks a quote when requested quantity exceeds stock", () => {
-    const quote = buildQuote({ items: [{ mention: "fans", quantity: 30, unit: null }], delivery_request: null, language: "English", uncertainties: [] });
-    expect(quote.blocked).toBe(true);
-    expect(quote.lines[0].status).toBe("insufficient_stock");
-    expect(quote.lines[0].product?.stock).toBe(24);
+  it("falls back to local parsing when the provider fails", async () => {
+    vi.stubEnv("SARVAM_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({}, { status: 429 })));
+    try {
+      await expect(suggestLines("3 bulbs", "English", [bulb])).resolves.toEqual([{ mention: "bulbs", product_id: "bulb", quantity: 3 }]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
+describe("catalogue import", () => {
+  it("reads quoted commas, aliases, and decimal prices", () => {
+    expect(parseCatalogueCsv('sku,name,aliases,unit,price,stock\r\nCAB-01,"Copper cable, 2 core",wire|cable,roll,25.5,18')).toEqual([
+      { sku: "CAB-01", name: "Copper cable, 2 core", aliases: ["wire", "cable"], unit: "roll", price: 25.5, stock: 18 },
+    ]);
   });
 
-  it("uses the product facts supplied by the selected catalogue", () => {
-    const custom = [{ ...demoProducts[0], price: 100, stock: 3 }];
-    const quote = buildQuote({ items: [{ mention: "led bulb", quantity: 2, unit: null }], delivery_request: null, language: "English", uncertainties: [] }, custom);
-    expect(quote.total).toBe(200);
-    expect(quote.lines[0].product?.stock).toBe(3);
-  });
-
-  it("parses a catalogue CSV with escaped commas and aliases", () => {
-    const [product] = parseCatalogueCsv('sku,name,aliases,unit,price,stock\nCAB-01,"Copper cable, 2 core",wire|cable,roll,25.5,18');
-    expect(product).toEqual({ sku: "CAB-01", name: "Copper cable, 2 core", aliases: ["wire", "cable"], unit: "roll", price: 25.5, stock: 18 });
-  });
-
-  it("rejects duplicate catalogue SKUs in one upload", () => {
-    expect(() => parseCatalogueCsv("sku,name,price,stock\nA-1,First,10,1\nA-1,Second,12,2")).toThrow(/duplicate SKU/i);
+  it("rejects duplicate SKUs and malformed prices or stock", () => {
+    expect(() => parseCatalogueCsv("sku,name,price,stock\nA-1,First,10,1\na-1,Second,12,2")).toThrow(/duplicate SKU/i);
+    for (const row of ["sku,Item,,2", "sku,Item,1.999,2", "sku,Item,1,1.5", "sku,Item,1"]) {
+      expect(() => parseCatalogueCsv(`sku,name,price,stock\n${row}`)).toThrow(/row 2/i);
+    }
   });
 });

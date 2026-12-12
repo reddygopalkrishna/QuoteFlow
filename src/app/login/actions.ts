@@ -1,50 +1,48 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteOrigin } from "@/lib/supabase/config";
 
-function messageRedirect(message: string): never {
-  redirect(`/login?message=${encodeURIComponent(message)}`);
+function withMessage(mode: string, message: string): never {
+  redirect(`/login?${new URLSearchParams({ mode, message })}`);
 }
 
 export async function signInAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) messageRedirect("Enter your email and password.");
-
-  try {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) messageRedirect(error.message || "Sign-in failed. Check your details and try again.");
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) throw error;
-    messageRedirect(error instanceof Error ? error.message : "Connection to authentication service failed. Please retry.");
-  }
-
+  if (!z.email().safeParse(email).success || !password) withMessage("signin", "Enter your email and password.");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) withMessage("signin", error.code === "email_not_confirmed" ? "Confirm your email before signing in." : "Sign-in failed. Check your details or reset your password.");
   redirect("/");
 }
 
 export async function signUpAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!email || password.length < 10) messageRedirect("Enter an email and a password with at least 10 characters.");
+  if (!z.email().safeParse(email).success || password.length < 10) withMessage("signup", "Enter a valid email and a password with at least 10 characters.");
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${getSiteOrigin()}/auth/callback` } });
+  if (error) withMessage("signup", "Could not create the account. Check the details or try again in a few minutes.");
+  if (data.session) redirect("/onboarding");
+  withMessage("signin", "Check your inbox for a confirmation link.");
+}
 
-  let hasSession = false;
-  try {
-    const supabase = await createClient();
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${siteUrl}/auth/callback` },
-    });
-    if (error) messageRedirect(error.message);
-    if (data.session) hasSession = true;
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) throw error;
-    messageRedirect(error instanceof Error ? error.message : "Could not reach Supabase. Check your internet connection.");
-  }
+export async function forgotPasswordAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!z.email().safeParse(email).success) withMessage("forgot", "Enter a valid email address.");
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${getSiteOrigin()}/auth/callback?flow=recovery` });
+  withMessage("signin", "If that address has an account, you’ll receive a password reset link.");
+}
 
-  if (hasSession) redirect("/onboarding");
-  messageRedirect("Check your email to confirm your account, then sign in.");
+export async function updatePasswordAction(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 10) withMessage("reset", "Use a password with at least 10 characters.");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) withMessage("reset", "Could not reset your password. Request a new link and try again.");
+  redirect("/");
 }

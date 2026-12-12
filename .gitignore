@@ -6,3 +6,6 @@ coverage/
 *.tsbuildinfo
 test-results/
 playwright-report/
+supabase/.branches/
+supabase/.temp/
+.vercel/

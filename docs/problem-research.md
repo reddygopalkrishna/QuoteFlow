@@ -1,25 +1,29 @@
-# Problem Selection and Evidence
+# Product research
 
-**Decision:** Continue QuoteFlow as the focused Track 3 candidate: an autonomous sales teammate for distributor order enquiries.
+Updated December 2026
 
-## Why this workflow
+## The problem
 
-It turns a routine revenue-adjacent task into a concrete sequence of actions: interpret an enquiry, identify products, verify stock and price, create a quote, and queue follow-up. The team can demonstrate tool use and human escalation with repeatable sample data. The product applies across distribution categories and company sizes; electrical goods are demo fixtures only.
+A distributor receives a message such as “need 12 bulbs and four fans, can you deliver Friday?” The sales desk has to identify the retailer and exact SKUs, confirm unit and quantity, check price and available stock, and send an estimate. That information may be spread across a chat thread, a spreadsheet and billing software. When a detail is unclear, staff need a way to resolve it and pick up the conversation later.
 
-## Alternatives considered
+The initial buyer is an Indian small or midsize distributor with a SKU catalogue, repeat retailer orders, and a sales desk that already uses WhatsApp or takes orders over the phone. The first workflow fits businesses that can export price and available stock as CSV. Electrical distribution is a useful pilot because variants such as wattage and pack size materially change a quote.
 
-| Candidate | Strength | Risk | Decision |
-|---|---|---|---|
-| QuoteFlow distributor order desk | Narrow, measurable, deterministic business data, clear autonomous actions | Need customer interviews to validate frequency and economic impact | Selected for MVP |
-| After-sales service case resolution | Strong customer impact; manuals can justify RAG; service complaints can involve fragmented systems | Needs service network, warranty, technician, and parts data; domain/safety complexity; less continuity with the team's prepared idea | Revisit after pilot evidence |
-| Generic customer-support chatbot | Easy to prototype | Often answers but does not complete work; crowded and weak differentiation | Reject |
+## What the evidence supports
 
-## External evidence and caveats
+- An interview and ethnographic study describes how businesses in India adopt WhatsApp for customer and business workflows. Meta's India updates corroborate the use of messaging as a customer channel. Neither source measures order-entry errors or quote turnaround for distributors. [Academic field study](https://arxiv.org/abs/2404.16124), [Meta India product announcement](https://about.fb.com/news/2025/09/bringing-new-tools-to-help-businesses-boost-engagement-customer-support-and-discoverability/)
+- IndiaMART's prospectus documents a B2B request-for-quote flow where buyers provide product descriptions and estimated quantities. The marketplace helps connect buyers and suppliers. [IndiaMART prospectus, page 164](https://d2un9pqbzgw43g.cloudfront.net/main/IndiaMart-RHP.pdf#page=164)
+- Quotation and sharing are established features in billing tools such as Vyapar. Meta offers WhatsApp automation for general customer conversations. QuoteFlow's hypothesis is that converting the original request into reviewed SKU lines and keeping a follow-up with the quote is valuable as its own daily workflow. [Vyapar estimates](https://vyaparapp.in/guides/create-estimate-quotation-in-vyapar-app), [Meta Business AI](https://about.fb.com/news/2026/05/introducing-business-ai-on-whatsapp-for-small-businesses-in-india/)
 
-- A 2026 ServiceNow India CX report surveyed over 5,000 consumers and 425 service professionals and reports agents juggling multiple systems. It is vendor-sponsored and concerns broad customer service, not distributor quote workflows. [ServiceNow report](https://newsroom.servicenow.com/press-releases/details/2026/Service-Gaps-Cost-Indians-10-8-Hours-a-Year-44-Ready-to-Switch-Brands-Finds-ServiceNows-Third-CX-Report/default.aspx)
-- The 2025–26 Economic Survey identifies delayed MSME payments as a major working-capital issue. That is a real alternative problem but is less directly aligned with this sales/customer-service MVP and carries finance/legal workflow complexity. [Economic Survey 2025–26](https://www.ibef.org/download/economic-survey-2025-26.pdf)
-- Public sources do not establish how many distributor orders are missed, quote-preparation minutes, or willingness to pay for QuoteFlow. Do not claim those as facts.
+## Product decisions
 
-## Validation before market claims
+| Workflow need | Product decision |
+| --- | --- |
+| Preserve the buyer's wording | Store the original enquiry next to editable lines. Accept pasted text and optionally transcribe audio. |
+| Handle aliases, variants and uncertain quantities | Suggest catalogue lines and have staff confirm each SKU and quantity. Staff can enter lines manually. |
+| Quote from business records | Import CSV by SKU. Calculate amounts in the database and recheck price and stock at approval. |
+| Send in the existing conversation | Provide a printable quote and copyable text. Open WhatsApp with the quote for the operator to send. Record when the operator confirms sharing. |
+| Follow up at the right time | Create a due date after recorded sharing and provide an open follow-up list. |
 
-Interview 3–5 distributor owners and sales operators. Ask them to walk through their last three enquiries, tools/channels used, time spent checking product/stock/price, correction/rework frequency, follow-up habits, systems of record, and what they would trust automation to do. Observe the workflow if possible. Record baseline timings with consent. Continue only if repeated workflow pain and willingness to pilot emerge.
+## Pilot measurement
+
+Recruit three to five distributor sales desks with their consent. Ask each to walk through their last three orders and observe live requests where possible. Compare median time from receipt to shared quote, percentage of requests that need corrections, and percentage of reminders completed by the due date. Customer interviews, willingness to pay, and measured productivity impact remain open.
