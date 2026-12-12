@@ -19,6 +19,17 @@ describe("line suggestions", () => {
     expect(matches[1].mention).toContain("boxes");
   });
 
+  it("cleans provider quantity echoes while retaining an exact numbered product name", () => {
+    const variant = { ...bulb, id: "fuse", sku: "FUSE-6", name: "6 Amp Fuse", aliases: [] };
+    const matches = matchSuggestions({ items: [
+      { mention: "12 bulbs", quantity: 12, unit: "bulbs" },
+      { mention: "6 Amp Fuse", quantity: 6, unit: "each" },
+      { mention: "12 bulbs", quantity: 12, unit: "boxes" },
+    ] }, [bulb, variant]);
+    expect(matches.map(({product_id}) => product_id)).toEqual(["bulb", "fuse", null]);
+    expect(matches[0].mention).toBe("bulbs");
+  });
+
   it("preserves Indic text normalization and unspecified quantities", () => {
     const output = matchSuggestions({ items: [{ mention: "बल्ब", unit: null, quantity: null }] }, [bulb]);
     expect(output).toEqual([{ mention: "बल्ब", product_id: "bulb", quantity: null }]);
@@ -30,7 +41,7 @@ describe("line suggestions", () => {
       choices: [{ message: { content: JSON.stringify({ items: [{ mention: "bulbs", quantity: 3, unit: null }] }) } }],
     })));
     try {
-      await expect(suggestLines("Need three bulbs", "English", [bulb])).resolves.toEqual([
+      await expect(suggestLines("Need three bulbs", "English", async () => [bulb])).resolves.toEqual([
         { mention: "bulbs", product_id: "bulb", quantity: 3 },
       ]);
     } finally {
@@ -43,7 +54,7 @@ describe("line suggestions", () => {
     vi.stubEnv("SARVAM_API_KEY", "test-key");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({}, { status: 429 })));
     try {
-      await expect(suggestLines("3 bulbs", "English", [bulb])).resolves.toEqual([{ mention: "bulbs", product_id: "bulb", quantity: 3 }]);
+      await expect(suggestLines("3 bulbs", "English", async () => [bulb])).resolves.toEqual([{ mention: "bulbs", product_id: "bulb", quantity: 3 }]);
     } finally {
       vi.unstubAllGlobals();
       vi.unstubAllEnvs();

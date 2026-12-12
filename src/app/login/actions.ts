@@ -46,3 +46,11 @@ export async function updatePasswordAction(formData: FormData) {
   if (error) withMessage("reset", "Could not reset your password. Request a new link and try again.");
   redirect("/");
 }
+
+export async function resendConfirmationAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!z.email().safeParse(email).success) withMessage("resend", "Enter a valid email address.");
+  const supabase = await createClient();
+  await supabase.auth.resend({ email, type: "signup", options: { emailRedirectTo: `${getSiteOrigin()}/auth/callback` } });
+  withMessage("signin", "If your account needs confirmation, check your inbox for a new link.");
+}

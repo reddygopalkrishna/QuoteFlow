@@ -8,6 +8,29 @@ export type Product = {
   stock: number;
 };
 
+export type CatalogueProduct = Product & { active: boolean; updatedAt: string };
+
+export type QuoteLink = {
+  token: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  response: "accepted" | "declined" | null;
+  respondedAt: string | null;
+};
+
+export type CustomerQuote = {
+  reference: string;
+  business: string;
+  retailer: string;
+  currency: string;
+  subtotal: number;
+  issuedAt: string | null;
+  expiresAt: string;
+  response: QuoteLink["response"];
+  respondedAt: string | null;
+  lines: PricedLine[];
+};
+
 export type QuoteLine = {
   id: string;
   mention: string;
@@ -41,5 +64,7 @@ export type Enquiry = {
   lines: QuoteLine[];
   pricedLines: PricedLine[];
   activities: { id: string; label: string; at: string }[];
+  quoteLink: QuoteLink | null;
+  parentEnquiryId: string | null;
   followUp: { dueAt: string; status: string } | null;
 };

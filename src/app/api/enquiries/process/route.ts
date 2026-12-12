@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { suggestLines } from "@/lib/agent/run";
 import { errorResponse, readJson, sameOrigin } from "@/lib/http";
-import { activeCatalogue, workspaceAccess } from "@/lib/supabase/workspace";
+import { catalogueCandidates, workspaceAccess } from "@/lib/supabase/workspace";
 
 const inputSchema = z.object({
   requestId: z.uuid(),
@@ -24,8 +24,7 @@ export async function POST(request: Request) {
       .eq("retailer_name", retailer).eq("original_message", message).maybeSingle();
     if (findError) throw findError;
     if (existing) return Response.json({ id: existing.id });
-    const products = await activeCatalogue(supabase, workspace.id);
-    const suggestions = await suggestLines(message, language, products);
+    const suggestions = await suggestLines(message, language, (mentions) => catalogueCandidates(supabase, workspace.id, mentions));
     const { data, error } = await supabase.rpc("save_enquiry", {
       workspace: workspace.id, enquiry: null, request_key: requestId, expected_revision: null,
       retailer, message, requested_language: language, suggestions,

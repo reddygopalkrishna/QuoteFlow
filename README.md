@@ -4,17 +4,19 @@
 
 [![CI](https://github.com/Reddygopalkrishna/QuoteFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Reddygopalkrishna/QuoteFlow/actions/workflows/ci.yml)
 
-![QuoteFlow workspace with a shared quote and a scheduled follow-up](docs/images/workspace.png)
+![QuoteFlow pipeline showing an accepted quotation and scheduled follow-up](docs/images/workspace.png)
+
+[View the mobile retailer quote](docs/images/customer-quote.png)
 
 ## How it works
 
-1. **Import your catalogue.** A workspace owner uploads SKUs, aliases, units, prices, and available stock. Upload the same SKU again to refresh its commercial data.
+1. **Maintain your catalogue.** Add or edit products directly, or upload SKUs, aliases, units, prices, and stock by CSV. Archive products you no longer quote.
 2. **Capture a retailer enquiry.** Paste the request and keep the original beside the suggested lines. Review quantities and exact SKUs, or enter lines directly. Voice transcription is available when Sarvam is configured.
 3. **Prepare and approve.** QuoteFlow calculates line amounts from the saved catalogue. Approval rechecks price, unit, and aggregate stock. The approved quote keeps its own price snapshot.
-4. **Share.** Copy the quote, print or save it as a PDF, or open it in WhatsApp for the operator to send. Record sharing after it happens.
-5. **Follow up.** A reminder appears in the workspace after recorded sharing. Complete it when the retailer has been contacted.
+4. **Share and capture a decision.** Create a customer link, copy the quote, or print it as a PDF. A retailer can accept or decline through the link. Start a revised draft with the previous quote preserved as a record.
+5. **Follow up.** A reminder appears after you record sharing. Review due and upcoming tasks, reschedule contact, and mark the follow-up complete.
 
-QuoteFlow is built for distributor sales teams that receive requests in chat or over the phone and maintain SKU, pricing, and stock records elsewhere. The first release uses INR and Asia/Kolkata defaults. Quote amounts are subtotals. Confirm tax, delivery, and availability with the retailer. See the [product research](docs/problem-research.md).
+QuoteFlow is built for distributor sales teams that receive requests in chat or over the phone and maintain SKU, pricing, and stock records elsewhere. Workspaces start with INR and Asia/Kolkata defaults. Quote amounts are subtotals. Confirm tax, delivery, and availability with the retailer. See the [product research](docs/problem-research.md).
 
 ## Run locally
 
@@ -50,7 +52,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-The browser suite uses the production Next.js build and a real local Supabase stack, exercising desktop and mobile sign-up, email confirmation and recovery, catalogue import, quote review, price and stock checks, sharing, follow-up, persistence, and tenant isolation. [Test guide](tests/README.md)
+The browser suite uses the production Next.js build and a real local Supabase stack, exercising desktop and mobile sign-up, email confirmation and recovery, catalogue import and search across 1,201 SKUs, quote review, price and stock checks, customer acceptance and decline, revisions, follow-up scheduling, and tenant isolation. The suite also checks the workspace and customer quote with axe. [Test guide](tests/README.md)
 
 ## Deploy
 

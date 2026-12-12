@@ -1,10 +1,26 @@
-# Interface
+# QuoteFlow design system
 
-QuoteFlow uses a neutral work surface, dark green action controls, compact status labels, and a readable serif title. The workspace navigation contains Enquiries, Catalogue, and Follow-ups.
+## Interface
 
-- **Enquiries** pairs a filterable inbox with the selected retailer's original request. Product and quantity controls come before the priced quote. The quote actions change as review, approval, and sharing are completed.
-- **Catalogue** supports searchable SKU records and owner CSV updates. Use the same units and decimals in the catalogue and quote.
-- **Follow-ups** gives the retailer, due date, quote reference, and completion action.
-- **Print** shows only the approved quote, business name, retailer, issue time, line items, and subtotal.
+A calm sales workbench with a dark navigation rail and a bright document surface. The inbox and quote detail sit side by side when space allows. The pipeline is a single strip of live work counts. The retailer quotation uses a simpler document layout centered on the products, subtotal, and response.
 
-Small screens stack the inbox and detail, scroll to a selected quote, and retain readable text and touch targets. Status meaning is written in text. Inputs have labels and a visible keyboard-focus treatment.
+| Token | Value | Use |
+| --- | --- | --- |
+| Deep pine | `#142c25` | Workspace rail and authentication panel |
+| Evergreen | `#17644e` | Primary actions and workflow focus |
+| Soft foliage | `#e7f4ed` | Selected states and positive feedback |
+| Workspace canvas | `#f3f7f4` | App background |
+| Document surface | `#ffffff` | Quote, inbox, dialogs, and tables |
+| Charcoal | `#17241f` | Primary text |
+| Muted graphite | `#536460` | Metadata and descriptions |
+| Quiet border | `#dbe5df` | Dividers and panel outlines |
+
+## Typography and layout
+
+Use locally hosted Geist Sans for interface text and Geist Mono for quote references, SKUs, and subtotals. Keep workspace titles between 36 and 54 pixels. Use visible labels on controls. Body spacing makes the original message, the reviewed lines, and the quote document easy to distinguish.
+
+Desktop uses an asymmetric inbox and quote layout. In narrower windows the inbox stacks above the detail, and the rail becomes horizontal navigation. Bundle Lucide icons locally and keep labels for actions and status. Use tables for catalogue and quote data. Confine horizontal scrolling to dense data tables when needed.
+
+## Interaction
+
+Use a persistent keyboard focus ring and short pressed feedback. Reduce motion on request. Empty views direct the operator to an available next action. Product search supports keyboard and touch selection. Keep archive and link revocation explicit in their controls. Printed quotations use white pages and preserve the approved amounts.

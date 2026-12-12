@@ -14,7 +14,11 @@ const schema = z.discriminatedUnion("action", [
     })).min(1).max(30),
   }),
   z.object({ action: z.enum(["approve", "share"]), revision }),
-  z.object({ action: z.literal("complete") }),
+  z.object({ action: z.enum(["complete", "publish_link", "revoke_link"]) }),
+  z.object({ action: z.literal("revise"), requestId: z.uuid() }),
+  z.object({ action: z.literal("reschedule"), previousDue: z.iso.datetime({ offset: true }),
+    localDue: z.iso.datetime({ local: true, precision: -1 }) }),
+
 ]);
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -28,16 +32,35 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const parsed = schema.safeParse(await readJson(request));
     if (!parsed.success) return Response.json({ error: "Check the product choices and whole-number quantities." }, { status: 400 });
     const input = parsed.data;
-    const { error } = input.action === "review"
-      ? await supabase.rpc("save_enquiry", {
-        workspace: workspace.id, enquiry: id, expected_revision: input.revision, request_key: null,
-        retailer: null, message: null, requested_language: null, suggestions: input.lines,
-      })
-      : await supabase.rpc("transition_quote", {
-        workspace: workspace.id, enquiry: id, expected_revision: input.action === "complete" ? null : input.revision, action: input.action,
-      });
+    const target = { workspace: workspace.id, enquiry: id };
+    let result;
+    switch (input.action) {
+      case "review":
+        result = await supabase.rpc("save_enquiry", {
+          ...target, expected_revision: input.revision, request_key: null,
+          retailer: null, message: null, requested_language: null, suggestions: input.lines,
+        });
+        break;
+      case "revise":
+        result = await supabase.rpc("revise_quote", { workspace: workspace.id, source_id: id, request_key: input.requestId });
+        break;
+      case "reschedule":
+        result = await supabase.rpc("reschedule_follow_up", {
+          ...target, previous_due: input.previousDue, workspace_due: input.localDue,
+        });
+        break;
+      case "publish_link":
+      case "revoke_link":
+        result = await supabase.rpc("manage_quote_link", { ...target, action: input.action === "publish_link" ? "publish" : "revoke" });
+        break;
+      default:
+        result = await supabase.rpc("transition_quote", {
+          ...target, expected_revision: "revision" in input ? input.revision : null, action: input.action,
+        });
+    }
+    const { error } = result;
     if (error) throw error;
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, result: result.data });
   } catch (error) {
     return errorResponse(error);
   }

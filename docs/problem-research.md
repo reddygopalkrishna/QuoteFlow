@@ -22,8 +22,15 @@ The initial buyer is an Indian small or midsize distributor with a SKU catalogue
 | Handle aliases, variants and uncertain quantities | Suggest catalogue lines and have staff confirm each SKU and quantity. Staff can enter lines manually. |
 | Quote from business records | Import CSV by SKU. Calculate amounts in the database and recheck price and stock at approval. |
 | Send in the existing conversation | Provide a printable quote and copyable text. Open WhatsApp with the quote for the operator to send. Record when the operator confirms sharing. |
-| Follow up at the right time | Create a due date after recorded sharing and provide an open follow-up list. |
+| See whether the retailer is ready to proceed | Use an optional revocable customer link, with acceptance or decline recorded in the quote desk. |
+| Follow up at the right time | Create a task after recorded sharing, surface due work, and let staff reschedule the next contact. |
 
 ## Pilot measurement
 
 Recruit three to five distributor sales desks with their consent. Ask each to walk through their last three orders and observe live requests where possible. Compare median time from receipt to shared quote, percentage of requests that need corrections, and percentage of reminders completed by the due date. Customer interviews, willingness to pay, and measured productivity impact remain open.
+
+## First customer and operating metric
+
+Start with distributors receiving repeat SKU-based requests from retailers and who can keep CSV price and stock records current. A buyer can respond from the same conversation without creating an account. Quotation acceptance is familiar from accounting products, so the product's opportunity lies before and around that step: capture, SKU resolution, and the operator's next action. [Zoho Books customer portal](https://www.zoho.com/in/books/help/customer-portal/)
+
+For a pilot, track the share of enquiries turned into an approved quote on the same business day, the share that receive a recorded buyer decision, and the share of due follow-ups completed on time. Review exceptions with operators before prioritizing inventory integrations, seat management, or further automation.

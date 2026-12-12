@@ -32,8 +32,8 @@ Import this repository, select the Next.js preset and Node.js 24, and enter the 
 ### Container host
 
 ```sh
-docker build -t quoteflow:1.0.0 .
-docker run --env-file /secure/path/quoteflow.env -p 3000:3000 quoteflow:1.0.0
+docker build -t quoteflow:1.1.0 .
+docker run --env-file /secure/path/quoteflow.env -p 3000:3000 quoteflow:1.1.0
 ```
 
 Terminate TLS at the load balancer and forward the app origin. Use `/api/health` as an origin readiness probe. It returns HTTP 200 when the app can reach Supabase Auth.
@@ -42,7 +42,7 @@ Terminate TLS at the load balancer and forward the app origin. Use `/api/health`
 
 1. Confirm `/api/health` returns `{"status":"ready"}` over HTTPS. Check that a signed-out visit to `/` opens sign in.
 2. Sign up with a controlled address and verify that the confirmation email lands and returns to the intended origin. Confirm password recovery works as well.
-3. Create an isolated workspace, import a small catalogue, and capture a controlled retailer request. Prepare and approve it. Confirm the print and copy outputs.
+3. Create an isolated workspace, import a small catalogue, and capture a controlled retailer request. Prepare and approve it. Confirm print and copy, then open a customer quote link in a signed-out browser and record a response.
 4. Record sharing and complete the follow-up. Refresh and verify it stays complete. Check that a second workspace cannot open the enquiry URL.
 5. Enable Sarvam only if needed for the workspace. Verify a short recording and check usage in the provider dashboard.
 
