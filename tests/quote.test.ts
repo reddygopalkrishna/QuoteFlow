@@ -24,6 +24,21 @@ describe("line suggestions", () => {
     expect(output).toEqual([{ mention: "बल्ब", product_id: "bulb", quantity: null }]);
   });
 
+  it("uses validated suggestions from the provider for quantities written as words", async () => {
+    vi.stubEnv("SARVAM_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+      choices: [{ message: { content: JSON.stringify({ items: [{ mention: "bulbs", quantity: 3, unit: null }] }) } }],
+    })));
+    try {
+      await expect(suggestLines("Need three bulbs", "English", [bulb])).resolves.toEqual([
+        { mention: "bulbs", product_id: "bulb", quantity: 3 },
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("falls back to local parsing when the provider fails", async () => {
     vi.stubEnv("SARVAM_API_KEY", "test-key");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({}, { status: 429 })));
