@@ -9,6 +9,7 @@ const executablePath = process.env.CHROME_PATH;
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  globalSetup: "./tests/e2e/local-mail-ready.ts",
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
